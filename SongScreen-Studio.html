@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SongScreen Studio — Different Pic Per Line</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#0b0b12;color:#fff}
+header{padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #222;background:#12121c;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{font-weight:900;font-size:20px}.logo span{color:#a78bfa}.tag{font-size:12px;color:#aaa}
+.btn{background:#7c3aed;border:0;color:#fff;padding:10px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+.btn.ghost{background:#222}.btn.small{padding:7px 10px;font-size:13px}.btn.big{padding:12px 18px;font-size:15px}
+.wrap{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:320px 1fr 360px;gap:16px}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+.card{background:#15151f;border:1px solid #26263a;border-radius:16px;padding:14px}
+h2{font-size:15px;margin:4px 0 10px}h3{font-size:13px;margin:10px 0 6px;color:#c4b5fd}
+label{font-size:12px;color:#bbb;display:block;margin:8px 0 4px}
+input,textarea,select{width:100%;background:#0f0f18;border:1px solid #2a2a3d;color:#fff;border-radius:10px;padding:10px;font-size:14px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}.seg{display:flex;background:#0f0f18;border:1px solid #2a2a3d;border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:#bbb;padding:8px;border-radius:999px;cursor:pointer;font-weight:700}
+.seg button.on{background:#7c3aed;color:#fff}
+.preview{aspect-ratio:9/16;background:#000;border-radius:16px;overflow:hidden;position:relative;max-width:380px;margin:0 auto;width:100%;border:1px solid #333}
+.preview.wide{aspect-ratio:16/9;max-width:100%}.preview.square{aspect-ratio:1/1;max-width:420px}
+.stage{position:absolute;inset:0}.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sub{position:absolute;left:12px;right:12px;bottom:44px;text-align:center;font-weight:900;text-shadow:0 2px 12px #000;font-size:22px;line-height:1.25}
+.sub .w{padding:0 3px;border-radius:6px}.sub .w.on{background:#facc15;color:#000}
+.progress{position:absolute;left:0;right:0;bottom:0;height:6px;background:#333}.progress i{display:block;height:100%;background:#a78bfa;width:0%}
+.topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;font-size:12px}
+.pill{background:rgba(0,0,0,.6);padding:6px 10px;border-radius:999px}
+.scene{display:flex;gap:10px;background:#0f0f18;border:1px solid #2a2a3d;border-radius:12px;padding:10px;margin-bottom:10px}
+.scene img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex-shrink:0;background:#222}
+.scene .meta{flex:1;min-width:0}.small{font-size:12px;color:#aaa}.badge{display:inline-block;background:#2a1a4a;border:1px solid #7c3aed;color:#d8b4fe;font-size:11px;padding:3px 8px;border-radius:999px;margin:2px 2px 2px 0}
+input[type=range]{accent-color:#a78bfa}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:999px;font-weight:700;display:none;z-index:99}
+.timeline{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.tl{flex:1;min-width:60px;background:#222;border-radius:8px;padding:8px;text-align:center;font-size:12px;cursor:pointer;border:1px solid #333}.tl.on{border-color:#a78bfa;background:#2a1a4a}
+footer{padding:18px;text-align:center;color:#888;font-size:13px}
+.notice{background:#1a2e1a;border:1px solid #2e7d32;border-radius:12px;padding:10px;font-size:13px;margin:10px 0}
+</style></head>
+<body>
+<header><div><div class="logo">SongScreen <span>Studio</span></div><div class="tag">Every lyric line - its OWN different pic - Upload song or paste lyrics</div></div><div class="row"><button class="btn ghost small" onclick="loadDemo()">Load Demo</button><button class="btn small" onclick="downloadJSON()">Download Project</button><button class="btn small" onclick="downloadSRT()">Download .SRT</button></div></header>
+<div class="wrap">
+<div>
+<div class="card"><h2>1 - Upload Song</h2><input type="file" id="audioFile" accept="audio/*"><audio id="audio" controls style="width:100%;margin-top:10px"></audio><div class="small" id="audioName">No song yet. Upload a song - its length will set total video time, then lyrics split into scenes.</div>
+<div class="notice">NEW: When you upload a song <b>AND</b> give lyrics, the app now makes a <b>different picture for each line</b> - not the same 4 pics.</div>
+<h3>Your Lyrics / Script</h3><p class="small">Paste your own lyrics or voiceover script. Uses YOUR words.</p><textarea id="script">Neon lights in the rain, I'm walking home again
+Every drop on the glass is a memory I can't explain
+Train window, golden sky, miles are melting away
+Sunrise over my town, I'm finally here to stay</textarea>
+<div class="row"><button class="btn big" onclick="syncAndGenerate()">Sync Lyrics + Generate Different Pics</button></div>
+<label>Visual Style</label><select id="styleSel"><option value="cinematic">Cinematic</option><option value="neon">Neon</option><option value="watercolor">Watercolor</option><option value="anime">Anime</option><option value="minimal">Minimal</option></select>
+<label>Character consistency</label><input id="character" value="Same girl, long dark hair, beige sweater, black umbrella"></div>
+<div class="card"><h2>2 - Hook - Fresh Every Time</h2><div id="hookBox" style="background:#0f0f18;border:1px solid #2a2a3d;border-radius:12px;padding:12px;font-weight:700">This song hits different when you see what it really means...</div><div class="row" style="margin-top:10px"><button class="btn small" onclick="nextHook()">New Hook</button></div><label>Edit hook</label><input id="hookInput" value="This song hits different when you see what it really means..."></div>
+<div class="card"><h2>3 - Title & End</h2><label>Title</label><input id="title" value="Coming Home"><label>End credit</label><input id="endCredit" value="Thanks for watching - Follow for more"><label><input type="checkbox" id="showTitle" checked style="width:auto"> Show title card</label><label><input type="checkbox" id="showEnd" checked style="width:auto"> Show end credits</label></div>
+<div class="card"><h2>4 - Settings</h2><label>Aspect</label><div class="seg" id="aspectSeg"><button class="on" data-v="9:16" onclick="setAspect(this)">9:16</button><button data-v="16:9" onclick="setAspect(this)">16:9</button><button data-v="1:1" onclick="setAspect(this)">1:1</button></div><label>FPS</label><div class="seg"><button class="on" data-v="30" onclick="setFps(this)">30 FPS</button><button data-v="60" onclick="setFps(this)">60 FPS</button></div><label>Subtitle size <span id="subSizeVal">22</span></label><input type="range" id="subSize" min="16" max="32" value="22"><label><input type="checkbox" id="motion" checked style="width:auto"> Zoom / Pan motion</label><label><input type="checkbox" id="dissolve" checked style="width:auto"> Cross-dissolve</label>
+<details><summary style="cursor:pointer;font-size:13px;color:#c4b5fd;margin-top:8px">Real AI Images (optional) - gpt-image-1</summary><p class="small">Paste OpenAI key to generate real AI pics per line. Key stays only in your browser. If no key, built-in painter is used - still different pic per line.</p><input type="password" id="apiKey" placeholder="sk-... (optional)"><button class="btn ghost small" onclick="generateWithAI()">Generate with AI (if key added)</button></details></div>
+</div>
+<div>
+<div class="card"><h2>Preview - <span id="previewMeta">9:16 - 4 scenes</span></h2>
+<div class="preview" id="preview"><div class="stage" id="stage"></div><div class="topbar"><span class="pill" id="scenePill">Scene 1 / 4</span><span class="pill" id="timePill">0:00 / 0:20</span></div><div class="sub" id="subtitle"></div><div class="progress"><i id="prog"></i></div></div>
+<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="playBtn" onclick="togglePlay()">Play</button><button class="btn ghost" onclick="restart()">Restart</button><button class="btn ghost" onclick="prevScene()">Prev</button><button class="btn ghost" onclick="nextScene()">Next</button></div>
+<div class="timeline" id="timeline"></div>
+<div class="card"><h2>How per-line pics work</h2><p class="small">1. You paste lyrics - each line becomes a scene.<br>2. App reads words in that line: <b>rain</b> - rainy pic, <b>neon/city</b> - neon city, <b>train</b> - train, <b>sunrise</b> - sunrise town, <b>sea</b> - sea, <b>love</b> - warm hearts, <b>moon</b> - night sky, etc.<br>3. It paints a <b>new canvas image</b> for that line with a seed from the line text - so different lines = different pics, same line = same pic unless you click Regenerate.<br>4. Change a line - click Regenerate for that scene - new pic.</p></div>
+</div>
+<div>
+<div class="card"><h2>Storyboard - One Pic Per Line</h2><p class="small">Every scene has its own pic. If two lines look same, click Regenerate.</p><button class="btn big" style="width:100%;margin-bottom:12px" onclick="generateAll()">Generate Different Pic For Each Line</button><div id="scenes"></div><div class="row"><button class="btn small" onclick="addScene()">+ Add Scene</button><button class="btn ghost small" onclick="retime()">Re-time evenly</button></div></div>
+<div class="card"><h2>Share / GitHub</h2><p class="small">Unzip - open SongScreen-Studio.html. To update GitHub: repo - Add file - Upload files - drop this HTML - Commit.</p></div>
+</div>
+</div>
+<div class="toast" id="toast">Done</div>
+<footer>SongScreen Studio - Every line gets its own pic - Built-in painter works offline, optional gpt-image-1 with your key</footer>
+<script>
+const hooks=["This song hits different when you see what it really means...","Wait for the last line - it changes everything","POV: this song is about coming home","Nobody talks about what this verse really means","This 20-second story will stay with you","Play this with your eyes open - trust me"];
+let hi=0, aspect="9:16", fps="30", current=0, playing=false, timer=null, t=0, songDuration=0;
+let scenes=[
+ {text:"Neon lights in the rain, I'm walking home again",dur:5,ph:"",prompt:"",theme:"neon",variation:0,img:""},
+ {text:"Every drop on the glass is a memory I can't explain",dur:5,ph:"",prompt:"",theme:"rain",variation:0,img:""},
+ {text:"Train window, golden sky, miles are melting away",dur:5,ph:"",prompt:"",theme:"train",variation:0,img:""},
+ {text:"Sunrise over my town, I'm finally here to stay",dur:5,ph:"",prompt:"",theme:"sunrise",variation:0,img:""},
+];
+function hash(s){let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return Math.abs(h);}
+function rngFrom(seed){let x=seed||12345; return ()=>{x=(x*1103515245+12345)%2147483648; return x/2147483648;}}
+function detectTheme(line){
+ const l=line.toLowerCase();
+ if(/rain|storm|baarish|tears|drop|glass/.test(l)) return "rain";
+ if(/neon|city|street|lights|bazaar|sheher/.test(l)) return "neon";
+ if(/train|journey|safar|road|travel|miles|rail/.test(l)) return "train";
+ if(/sunrise|morning|subah|dawn|golden|sun/.test(l)) return "sunrise";
+ if(/sunset|evening|shaam|dusk/.test(l)) return "sunset";
+ if(/sea|ocean|samundar|beach|waves|nadi|river/.test(l)) return "sea";
+ if(/mountain|pahad|hill|forest|jungle|tree/.test(l)) return "mountain";
+ if(/home|ghar|town|village|gaon|house/.test(l)) return "home";
+ if(/love|pyaar|heart|dil|ishq|jaan/.test(l)) return "love";
+ if(/sad|lonely|akela|dark|andhera|alone|tanhai/.test(l)) return "sad";
+ if(/happy|khushi|dance|naach|party|smile/.test(l)) return "happy";
+ if(/moon|chand|star|taara|sky|aasmaan|night|raat/.test(l)) return "night";
+ return "cinematic";
+}
+function themeLabel(th){return {rain:"Rain",neon:"Neon City",train:"Train Journey",sunrise:"Sunrise",sunset:"Sunset",sea:"Sea",mountain:"Mountains",home:"Home Town",love:"Love",sad:"Lonely Night",happy:"Happy",night:"Night Sky",cinematic:"Cinematic"}[th]||"Cinematic";}
+function generateImageForScene(s){
+ const style=document.getElementById('styleSel').value;
+ const seed=hash(s.text+"|"+s.variation+"|"+style);
+ const rnd=rngFrom(seed);
+ const c=document.createElement('canvas'); c.width=1024; c.height=576; const ctx=c.getContext('2d');
+ const pal={
+  rain:{sky1:"#0a1628",sky2:"#2a4a6a",sun:"#facc15",ground:"#0f1e33",accent:"#38bdf8"},
+  neon:{sky1:"#0f0a2a",sky2:"#3b0a5a",sun:"#ff2d95",ground:"#111",accent:"#00f0ff"},
+  train:{sky1:"#f59e0b",sky2:"#fbbf24",sun:"#fff7cc",ground:"#3a2a1a",accent:"#f97316"},
+  sunrise:{sky1:"#fde68a",sky2:"#fb923c",sun:"#fff7cc",ground:"#4a2c1a",accent:"#f59e0b"},
+  sunset:{sky1:"#7c2d12",sky2:"#fb923c",sun:"#fef3c7",ground:"#2a1a12",accent:"#fb7185"},
+  sea:{sky1:"#0ea5e9",sky2:"#bae6fd",sun:"#fff7cc",ground:"#0c4a6e",accent:"#22d3ee"},
+  mountain:{sky1:"#a7f3d0",sky2:"#fde68a",sun:"#fff7cc",ground:"#14532d",accent:"#34d399"},
+  home:{sky1:"#fde68a",sky2:"#fdba74",sun:"#fff7cc",ground:"#44403c",accent:"#f59e0b"},
+  love:{sky1:"#831843",sky2:"#fb7185",sun:"#fecdd3",ground:"#500724",accent:"#fda4af"},
+  sad:{sky1:"#020617",sky2:"#1e293b",sun:"#e2e8f0",ground:"#0f172a",accent:"#94a3b8"},
+  happy:{sky1:"#f0abfc",sky2:"#fde047",sun:"#fff",ground:"#7c3aed",accent:"#facc15"},
+  night:{sky1:"#020617",sky2:"#312e81",sun:"#fef9c3",ground:"#111827",accent:"#a5b4fc"},
+  cinematic:{sky1:"#1e293b",sky2:"#f59e0b",sun:"#fef3c7",ground:"#111827",accent:"#f59e0b"},
+ }[s.theme]||{sky1:"#1e293b",sky2:"#f59e0b",sun:"#fef3c7",ground:"#111827",accent:"#f59e0b"};
+ if(style=="watercolor"){pal.sky1="#e0e7ff"; pal.sky2="#fbcfe8";}
+ if(style=="minimal"){pal.sky1="#111827"; pal.sky2="#374151";}
+ const g=ctx.createLinearGradient(0,0,0,576); g.addColorStop(0,pal.sky1); g.addColorStop(1,pal.sky2); ctx.fillStyle=g; ctx.fillRect(0,0,1024,576);
+ if(["night","sad","neon"].includes(s.theme)){for(let i=0;i<90;i++){ctx.fillStyle="rgba(255,255,255,"+(0.3+rnd()*0.7)+")"; ctx.beginPath(); ctx.arc(rnd()*1024,rnd()*300,0.5+rnd()*1.8,0,Math.PI*2); ctx.fill();}}
+ const sx=150+rnd()*700, sy=80+rnd()*120, sr=50+rnd()*40;
+ ctx.fillStyle=pal.sun; ctx.beginPath(); ctx.arc(sx,sy,sr,0,Math.PI*2); ctx.fill(); ctx.fillStyle=pal.sun+"55"; ctx.beginPath(); ctx.arc(sx,sy,sr+25,0,Math.PI*2); ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,0.55)"; for(let i=0;i<5;i++){const cx=rnd()*1024, cy=40+rnd()*140, w=90+rnd()*120; ctx.beginPath(); ctx.ellipse(cx,cy,w,18+rnd()*14,0,0,Math.PI*2); ctx.fill();}
+ if(s.theme=="neon"||s.theme=="rain"){
+   for(let x=0;x<1024;x+=90+rnd()*40){const h=180+rnd()*200; ctx.fillStyle="rgb("+(20+rnd()*30)+","+(20+rnd()*30)+","+(40+rnd()*40)+")"; ctx.fillRect(x,576-h,70+rnd()*30,h); for(let wy=576-h+10;wy<560;wy+=28){for(let wx=x+8;wx<x+60;wx+=18){if(rnd()>0.4){ctx.fillStyle=rnd()>0.5?pal.accent:"#facc15"; ctx.fillRect(wx,wy,10,14);}}}}
+   ctx.fillStyle=pal.ground; ctx.fillRect(0,520,1024,56);
+   if(s.theme=="rain"){ctx.strokeStyle="rgba(180,220,255,0.7)"; ctx.lineWidth=1; for(let i=0;i<220;i++){const rx=rnd()*1024, ry=rnd()*576; ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-8,ry+18); ctx.stroke();}}
+ } else if(s.theme=="train"){
+   ctx.fillStyle="#65a30d"; ctx.fillRect(0,380,1024,196); ctx.fillStyle="#78350f"; ctx.fillRect(0,480,1024,14); ctx.fillStyle="#a8a29e"; ctx.fillRect(0,500,1024,6);
+   ctx.fillStyle="#1e293b"; ctx.fillRect(120,340,700,90); ctx.fillStyle=pal.accent; for(let i=0;i<6;i++){ctx.fillRect(150+i*105,360,70,40);} ctx.fillStyle="#000"; for(let i=0;i<5;i++){ctx.beginPath(); ctx.arc(180+i*130,440,26,0,Math.PI*2); ctx.fill();}
+ } else if(s.theme=="sea"){
+   ctx.fillStyle="#0ea5e9"; ctx.fillRect(0,360,1024,216); ctx.fillStyle="rgba(255,255,255,0.5)"; for(let i=0;i<8;i++){ctx.beginPath(); ctx.ellipse(rnd()*1024,380+rnd()*180,60+rnd()*80,6,0,0,Math.PI*2); ctx.fill();}
+   ctx.fillStyle="#f59e0b"; ctx.fillRect(sx-4,150,8,280);
+ } else if(s.theme=="mountain"){
+   for(let i=0;i<4;i++){ctx.beginPath(); ctx.moveTo(i*260-50,576); ctx.lineTo(i*260+130,180+rnd()*140); ctx.lineTo(i*260+320,576); ctx.closePath(); ctx.fillStyle=i%2?"#14532d":"#166534"; ctx.fill();}
+ } else if(s.theme=="home"||s.theme=="sunrise"||s.theme=="sunset"){
+   ctx.fillStyle=pal.ground; ctx.fillRect(0,430,1024,146);
+   for(let i=0;i<5;i++){const hx=80+i*190+rnd()*30; ctx.fillStyle="#fef3c7"; ctx.fillRect(hx,360,110,90); ctx.fillStyle="#7c2d12"; ctx.beginPath(); ctx.moveTo(hx-10,360); ctx.lineTo(hx+55,300); ctx.lineTo(hx+120,360); ctx.closePath(); ctx.fill(); ctx.fillStyle="#facc15"; ctx.fillRect(hx+35,390,30,35);}
+ } else if(s.theme=="love"){
+   for(let i=0;i<14;i++){const hx=rnd()*1024, hy=120+rnd()*350, sz=10+rnd()*28; ctx.fillStyle="#fda4af"; ctx.beginPath(); ctx.arc(hx-sz/2,hy,sz/2,0,Math.PI*2); ctx.arc(hx+sz/2,hy,sz/2,0,Math.PI*2); ctx.moveTo(hx-sz,hy); ctx.lineTo(hx,hy+sz*1.4); ctx.lineTo(hx+sz,hy); ctx.fill();}
+ } else {
+   ctx.fillStyle="#334155"; ctx.beginPath(); ctx.moveTo(0,420); ctx.quadraticCurveTo(300,300,600,420); ctx.quadraticCurveTo(800,480,1024,380); ctx.lineTo(1024,576); ctx.lineTo(0,576); ctx.fill();
+ }
+ ctx.fillStyle="rgba(0,0,0,0.25)"; ctx.fillRect(0,0,1024,576);
+ ctx.fillStyle="rgba(255,255,255,0.9)"; ctx.font="bold 22px system-ui"; ctx.fillText(s.theme.toUpperCase()+" - "+style,20,540);
+ return c.toDataURL("image/jpeg",0.9);
+}
+function total(){return scenes.reduce((a,s)=>a+s.dur,0)}
+function renderScenes(){
+ const el=document.getElementById('scenes'); el.innerHTML='';
+ scenes.forEach((s,i)=>{
+  const d=document.createElement('div'); d.className='scene';
+  d.innerHTML='<img src="'+s.img+'"><div class="meta"><b>Scene '+(i+1)+'</b> <span class="badge">'+themeLabel(s.theme)+'</span><span class="badge">v'+(s.variation+1)+'</span><textarea oninput="scenes['+i+'].text=this.value; scenes['+i+'].theme=detectTheme(this.value); renderPreview(); renderTimeline()">'+s.text+'</textarea><label>Duration '+s.dur+'s</label><input type="range" min="2" max="8" value="'+s.dur+'" oninput="scenes['+i+'].dur=+this.value; renderScenes(); renderPreview(); renderTimeline()"><label>Image prompt (auto from line)</label><input value="'+(s.prompt||s.text)+'" oninput="scenes['+i+'].prompt=this.value"><div class="row" style="margin-top:8px"><button class="btn small" onclick="regenOne('+i+')">Regenerate Pic</button><button class="btn ghost small" onclick="document.getElementById(\'file'+i+'\').click()">Replace Image</button><button class="btn ghost small" onclick="dupScene('+i+')">Duplicate</button><button class="btn ghost small" onclick="delScene('+i+')">Delete</button></div><input type="file" id="file'+i+'" accept="image/*" style="display:none" onchange="replaceImg(event,'+i+')"></div>';
+  el.appendChild(d);
+ });
+ document.getElementById('previewMeta').textContent=aspect+' - '+fps+' FPS - '+scenes.length+' scenes - '+total()+'s';
+}
+function regenOne(i){scenes[i].variation++; scenes[i].theme=detectTheme(scenes[i].text); scenes[i].prompt=scenes[i].text+" , "+scenes[i].theme+", cinematic, "+document.getElementById('character').value; scenes[i].img=generateImageForScene(scenes[i]); renderScenes(); renderPreview(); toast('Scene '+(i+1)+' new pic - '+themeLabel(scenes[i].theme));}
+function generateAll(){
+ document.getElementById('toast').textContent='Painting different pic for each line...'; document.getElementById('toast').style.display='block';
+ setTimeout(()=>{
+  scenes.forEach(s=>{s.theme=detectTheme(s.text); s.prompt=s.text+" , "+s.theme+", cinematic, "+document.getElementById('character').value; s.img=generateImageForScene(s);});
+  renderScenes(); renderPreview(); renderTimeline(); toast('Done - '+scenes.length+' different pics, one per line');
+ },80);
+}
+function replaceImg(e,i){const f=e.target.files[0]; if(!f) return; scenes[i].img=URL.createObjectURL(f); renderScenes(); renderPreview();}
+function dupScene(i){scenes.splice(i+1,0,{...scenes[i],variation:scenes[i].variation+1}); scenes[i+1].img=generateImageForScene(scenes[i+1]); renderScenes(); renderTimeline();}
+function delScene(i){if(scenes.length<=1) return; scenes.splice(i,1); if(current>=scenes.length) current=0; renderScenes(); renderTimeline(); renderPreview();}
+function addScene(){scenes.push({text:"New line - write your lyric here",dur:4,ph:"",prompt:"",theme:"cinematic",variation:0,img:""}); const s=scenes[scenes.length-1]; s.img=generateImageForScene(s); renderScenes(); renderTimeline();}
+function retime(){const per=Math.max(2,Math.round(total()/scenes.length)); scenes.forEach(s=>s.dur=per); renderScenes(); renderTimeline(); renderPreview();}
+function syncAndGenerate(){
+ const lines=document.getElementById('script').value.split('\n').map(x=>x.trim()).filter(Boolean); if(!lines.length){toast('Paste lyrics first'); return;}
+ let per=5; if(songDuration>0) per=Math.max(2,Math.floor(songDuration/lines.length));
+ scenes=lines.map((text,i)=>{const old=scenes[i]; return {text,dur: old?old.dur:per, ph:"", prompt:"", theme:detectTheme(text), variation: old?old.variation: i, img:""};});
+ if(songDuration>0){const tot=scenes.reduce((a,s)=>a+s.dur,0); if(tot!==songDuration) scenes[scenes.length-1].dur+= (songDuration-tot);}
+ current=0; t=0; generateAll(); toast('Synced '+lines.length+' lines from your lyrics + song');
+}
+function nextHook(){hi=(hi+1)%hooks.length; document.getElementById('hookBox').textContent=hooks[hi]; document.getElementById('hookInput').value=hooks[hi]; renderPreview();}
+function setAspect(btn){document.querySelectorAll('#aspectSeg button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); aspect=btn.dataset.v; const p=document.getElementById('preview'); p.className='preview '+(aspect=='16:9'?'wide':aspect=='1:1'?'square':''); renderScenes();}
+function setFps(btn){fps=btn.dataset.v; renderScenes();}
+function renderTimeline(){const el=document.getElementById('timeline'); el.innerHTML=''; scenes.forEach((s,i)=>{const b=document.createElement('div'); b.className='tl'+(i==current?' on':''); b.style.flex=s.dur; b.textContent=(i+1)+' - '+s.dur+'s'; b.onclick=()=>{current=i; t=scenes.slice(0,i).reduce((a,x)=>a+x.dur,0); renderPreview(); renderTimeline();}; el.appendChild(b);});}
+function renderPreview(){
+ const s=scenes[current]; if(!s) return;
+ const stage=document.getElementById('stage'); stage.innerHTML=s.img?'<img src="'+s.img+'">':'<div style="background:#333;width:100%;height:100%;display:flex;align-items:center;justify-content:center">No pic yet - click Generate</div>';
+ document.getElementById('scenePill').textContent='Scene '+(current+1)+' / '+scenes.length+' - '+themeLabel(s.theme);
+ const tot=total(); document.getElementById('timePill').textContent=fmt(t)+' / '+fmt(tot);
+ document.getElementById('prog').style.width=(tot? t/tot*100:0)+'%';
+ const w=s.text.split(' '); const elapsed=t - scenes.slice(0,current).reduce((a,x)=>a+x.dur,0);
+ const idx=Math.min(w.length-1, Math.floor(elapsed / Math.max(0.4, s.dur / Math.max(1,w.length))));
+ let sub='';
+ if(document.getElementById('showTitle').checked && current==0 && elapsed<2.5){ sub='<div style="font-size:26px">'+document.getElementById('title').value+'<br><span style="font-size:14px;opacity:.8">'+document.getElementById('hookInput').value+'</span></div>'; }
+ else if(document.getElementById('showEnd').checked && current==scenes.length-1 && elapsed>s.dur-2.5){ sub='<div style="font-size:22px">'+document.getElementById('endCredit').value+'</div>'; }
+ else { sub=w.map((word,i)=>'<span class="w '+(i==idx?'on':'')+'">'+word+'</span>').join(' '); }
+ document.getElementById('subtitle').innerHTML=sub;
+ document.getElementById('subtitle').style.fontSize=document.getElementById('subSize').value+'px';
+}
+function fmt(sec){sec=Math.max(0,Math.floor(sec)); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function tick(){ if(!playing) return; t+=0.2; const tot=total(); if(t>=tot){t=0; current=0;} let acc=0, idx=0; for(let i=0;i<scenes.length;i++){ if(t<acc+scenes[i].dur){idx=i; break;} acc+=scenes[i].dur; idx=i;} if(idx!==current){current=idx; renderTimeline();} renderPreview(); }
+function togglePlay(){ playing=!playing; document.getElementById('playBtn').textContent= playing?'Pause':'Play'; const a=document.getElementById('audio'); if(playing){ if(a.src) a.play(); timer=setInterval(tick,200);} else { if(a.src) a.pause(); clearInterval(timer);} }
+function restart(){t=0; current=0; renderPreview(); renderTimeline();}
+function prevScene(){current=Math.max(0,current-1); t=scenes.slice(0,current).reduce((a,x)=>a+x.dur,0); renderPreview(); renderTimeline();}
+function nextScene(){current=Math.min(scenes.length-1,current+1); t=scenes.slice(0,current).reduce((a,x)=>a+x.dur,0); renderPreview(); renderTimeline();}
+function toast(m){const el=document.getElementById('toast'); el.textContent=m; el.style.display='block'; setTimeout(()=>el.style.display='none',2600);}
+function loadDemo(){location.reload();}
+function downloadJSON(){const data={title:document.getElementById('title').value,hook:document.getElementById('hookInput').value,aspect,fps,scenes}; const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='songscreen-project.json'; a.click(); toast('Project JSON downloaded');}
+function downloadSRT(){let time=0, out=''; scenes.forEach((s,i)=>{const st=time, en=time+s.dur; const f=v=>{const h=Math.floor(v/3600),m=Math.floor(v%3600/60),sec=Math.floor(v%60),ms=Math.floor(v%1*1000); return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+','+String(ms).padStart(3,'0')}; out+=(i+1)+'\n'+f(st)+' --> '+f(en)+'\n'+s.text+'\n\n'; time=en;}); const b=new Blob([out],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='songscreen-subtitles.srt'; a.click(); toast('SRT downloaded');}
+async function generateWithAI(){const key=document.getElementById('apiKey').value.trim(); if(!key){toast('Add OpenAI key first - or use built-in painter'); return;} toast('Calling gpt-image-1 per line...'); for(let i=0;i<scenes.length;i++){try{const res=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-image-1',prompt:scenes[i].text+', cinematic, '+scenes[i].theme+', '+document.getElementById('character').value,size:'1024x1024'})}); const j=await res.json(); if(j.data && j.data[0] && j.data[0].b64_json){scenes[i].img='data:image/png;base64,'+j.data[0].b64_json;}}catch(e){}} renderScenes(); renderPreview(); toast('AI images done (or fallback kept)');}
+document.getElementById('audioFile').addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; const a=document.getElementById('audio'); a.src=URL.createObjectURL(f); a.onloadedmetadata=()=>{songDuration=Math.round(a.duration); document.getElementById('audioName').textContent=f.name+' - '+songDuration+'s - now paste lyrics and click Sync + Generate to make pics per line and fit to song length.';};});
+document.getElementById('subSize').addEventListener('input',e=>{document.getElementById('subSizeVal').textContent=e.target.value; renderPreview();});
+document.getElementById('hookInput').addEventListener('input',e=>{document.getElementById('hookBox').textContent=e.target.value;});
+scenes.forEach(s=>{s.theme=detectTheme(s.text); s.prompt=s.text+" , "+s.theme+", cinematic"; s.img=generateImageForScene(s);});
+renderScenes(); renderTimeline(); renderPreview();
+</script></body></html>
