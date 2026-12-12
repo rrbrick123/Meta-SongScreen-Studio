@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SongScreen Studio — Shareable</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#0b0b12;color:#fff}
+a{color:#a78bfa}header{padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #222;background:#12121c;position:sticky;top:0;z-index:5}
+.logo{font-weight:900;font-size:20px} .logo span{color:#a78bfa}.tag{font-size:12px;color:#aaa}
+.btn{background:#7c3aed;border:0;color:#fff;padding:10px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+.btn.ghost{background:#222}.btn.small{padding:7px 10px;font-size:13px}
+.wrap{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:320px 1fr 340px;gap:16px}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+.card{background:#15151f;border:1px solid #26263a;border-radius:16px;padding:14px}
+h2{font-size:15px;margin:4px 0 10px}h3{font-size:13px;margin:10px 0 6px;color:#c4b5fd}
+label{font-size:12px;color:#bbb;display:block;margin:8px 0 4px}
+input,textarea,select{width:100%;background:#0f0f18;border:1px solid #2a2a3d;color:#fff;border-radius:10px;padding:10px;font-size:14px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}.seg{display:flex;background:#0f0f18;border:1px solid #2a2a3d;border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:#bbb;padding:8px;border-radius:999px;cursor:pointer;font-weight:700}
+.seg button.on{background:#7c3aed;color:#fff}
+.preview{aspect-ratio:9/16;background:#000;border-radius:16px;overflow:hidden;position:relative;max-width:380px;margin:0 auto;width:100%;border:1px solid #333}
+.preview.wide{aspect-ratio:16/9;max-width:100%}.preview.square{aspect-ratio:1/1;max-width:420px}
+.stage{position:absolute;inset:0}.stage img,.stage .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph{display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;text-align:center;padding:20px}
+.sub{position:absolute;left:12px;right:12px;bottom:44px;text-align:center;font-weight:900;text-shadow:0 2px 12px #000;font-size:22px;line-height:1.25}
+.sub .w{padding:0 3px;border-radius:6px}.sub .w.on{background:#facc15;color:#000}
+.progress{position:absolute;left:0;right:0;bottom:0;height:6px;background:#333}.progress i{display:block;height:100%;background:#a78bfa;width:0%}
+.topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;font-size:12px}
+.pill{background:rgba(0,0,0,.6);padding:6px 10px;border-radius:999px}
+.scene{display:flex;gap:10px;background:#0f0f18;border:1px solid #2a2a3d;border-radius:12px;padding:10px;margin-bottom:10px}
+.scene img,.scene .thumb{width:72px;height:72px;object-fit:cover;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.scene .meta{flex:1;min-width:0}.small{font-size:12px;color:#aaa}
+input[type=range]{accent-color:#a78bfa}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:999px;font-weight:700;display:none;z-index:99}
+.timeline{display:flex;gap:6px;margin-top:12px}.tl{flex:1;background:#222;border-radius:8px;padding:8px;text-align:center;font-size:12px;cursor:pointer;border:1px solid #333}.tl.on{border-color:#a78bfa;background:#2a1a4a}
+footer{padding:18px;text-align:center;color:#888;font-size:13px}
+</style></head>
+<body>
+<header><div><div class="logo">SongScreen <span>Studio</span></div><div class="tag">Song → storyboarded video • Uses YOUR script • Shareable web app</div></div><div class="row"><button class="btn ghost small" onclick="loadDemo()">Load Demo</button><button class="btn small" onclick="downloadJSON()">Download Project JSON</button><button class="btn small" onclick="downloadSRT()">Download .SRT</button></div></header>
+<div class="wrap">
+<div>
+<div class="card"><h2>1 • Song / Audio</h2><input type="file" id="audioFile" accept="audio/*"><audio id="audio" controls style="width:100%;margin-top:10px"></audio><div class="small" id="audioName">No audio yet — demo playback will cycle scenes by duration.</div>
+<h3>Your Script / Lyrics</h3><p class="small">Paste your own lyrics or voiceover script. This app uses YOUR words — it does not auto-generate a script.</p><textarea id="script">Neon lights in the rain, I'm walking home again
+Every drop on the glass is a memory I can't explain
+Train window, golden sky, miles are melting away
+Sunrise over my town, I'm finally here to stay</textarea><button class="btn ghost small" onclick="syncFromScript()">Sync scenes from script →</button></div>
+<div class="card"><h2>2 • Hook — Fresh Every Time</h2><div id="hookBox" style="background:#0f0f18;border:1px solid #2a2a3d;border-radius:12px;padding:12px;font-weight:700">This song hits different when you see what it really means…</div><div class="row" style="margin-top:10px"><button class="btn small" onclick="nextHook()">New Hook →</button><button class="btn ghost small" onclick="useHookInTitle()">Use as title card</button></div><label>Edit hook</label><input id="hookInput" value="This song hits different when you see what it really means…"></div>
+<div class="card"><h2>3 • Title & End Credits</h2><label>Title</label><input id="title" value="Coming Home"><label>Artist</label><input id="artist" value="Your Song"><label>End credit</label><input id="endCredit" value="Thanks for watching • Follow for more"><label><input type="checkbox" id="showTitle" checked style="width:auto"> Show title card</label><label><input type="checkbox" id="showEnd" checked style="width:auto"> Show end credits</label></div>
+<div class="card"><h2>4 • Export Settings</h2><label>Aspect ratio</label><div class="seg" id="aspectSeg"><button class="on" data-v="9:16" onclick="setAspect(this)">9:16 Reels</button><button data-v="16:9" onclick="setAspect(this)">16:9 YouTube</button><button data-v="1:1" onclick="setAspect(this)">1:1</button></div><label>FPS</label><div class="seg" id="fpsSeg"><button class="on" data-v="30" onclick="setFps(this)">30 FPS</button><button data-v="60" onclick="setFps(this)">60 FPS</button></div><label>Subtitle style</label><select id="subStyle"><option value="karaoke">Karaoke • word highlight</option><option value="line">Bold line</option><option value="minimal">Minimal</option></select><label>Subtitle size <span id="subSizeVal">22</span>px</label><input type="range" id="subSize" min="16" max="32" value="22"><label>Subtitle sync offset <span id="offsetVal">0.0</span>s</label><input type="range" id="offset" min="-10" max="10" value="0"><label>Subtitle speed</label><select id="subSpeed"><option>Sync to voice (slower)</option><option>Normal</option><option>Fast</option></select><label><input type="checkbox" id="motion" checked style="width:auto"> Zoom / Pan motion (Ken Burns)</label><label><input type="checkbox" id="dissolve" checked style="width:auto"> Cross-dissolve between scenes</label><label>Character consistency — fixed description</label><input id="character" value="Same girl, long dark hair, beige sweater, black umbrella"></div>
+</div>
+<div>
+<div class="card"><h2>Preview • <span id="previewMeta">9:16 • 30 FPS • 4 scenes</span></h2>
+<div class="preview" id="preview"><div class="stage" id="stage"></div><div class="topbar"><span class="pill" id="scenePill">Scene 1 / 4</span><span class="pill" id="timePill">0:00 / 0:20</span></div><div class="sub" id="subtitle"></div><div class="progress"><i id="prog"></i></div></div>
+<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="playBtn" onclick="togglePlay()">▶ Play</button><button class="btn ghost" onclick="restart()">↺ Restart</button><button class="btn ghost" onclick="prevScene()">‹ Prev</button><button class="btn ghost" onclick="nextScene()">Next ›</button></div>
+<div class="timeline" id="timeline"></div>
+<p class="small" style="text-align:center">Tip: Click a timeline block to jump. Edit any scene on the right — preview updates live.</p>
+<div class="card"><h2>How this maps to the original repo</h2><p class="small">Original Python app: <b>Whisper</b> transcribes + timing → <b>Claude</b> directs storyboard → <b>gpt-image-1</b> paints scenes → <b>FFmpeg</b> adds zoom/pan, dissolves, subtitles + original audio.<br><br>This web version: build + time + preview the whole storyboard in browser, then export Project JSON + SRT to render in the Python app or any editor.<br><br>Put images as <b>scene1.webp, scene2.webp, scene3.webp, scene4.webp</b> next to this file to show real scene art, or use Replace Image per scene.</p></div>
+</div>
+<div>
+<div class="card"><h2>Storyboard • Scenes</h2><p class="small">Each line = one scene. Duration is editable — this was missing in the MVP.</p><div id="scenes"></div><div class="row"><button class="btn small" onclick="addScene()">+ Add Scene</button><button class="btn ghost small" onclick="retime()">Re-time evenly</button></div></div>
+<div class="card"><h2>Share</h2><p class="small">To share this app: upload this file to GitHub (see below) and share the GitHub Pages / repo link, or share the link to the hosted app.<br><br><b>GitHub upload:</b> Repo → Add file → Upload files → drop <b>SongScreen-Studio.html</b> + <b>scene1.webp … scene4.webp</b> → Commit. Or replace <b>index.html</b> with this file if you want it as the homepage.</p><button class="btn small" onclick="copyInstructions()">Copy GitHub steps</button></div>
+</div>
+</div>
+<div class="toast" id="toast">Copied</div>
+<footer>SongScreen Studio • Built from rrbrick123/songscreen README • Demo front-end — full render uses Whisper + Claude + gpt-image-1 + FFmpeg in app.py</footer>
+<script>
+const hooks=["This song hits different when you see what it really means…","Wait for the last line — it changes everything","POV: this song is about coming home","Nobody talks about what this verse really means","This 20-second story will stay with you","Play this with your eyes open — trust me","The chorus is not what you think","One line in this song broke me"];
+let hi=0, aspect="9:16", fps="30", current=0, playing=false, timer=null, t=0;
+let scenes=[
+ {text:"Neon lights in the rain, I'm walking home again",dur:5,img:"scene1.webp",ph:"🌃",prompt:"Neon city street at dusk in rain, lone figure with umbrella",motion:"Zoom In"},
+ {text:"Every drop on the glass is a memory I can't explain",dur:5,img:"scene2.webp",ph:"🌧️",prompt:"Rain drops on window at night, blurred city lights",motion:"Zoom Out"},
+ {text:"Train window, golden sky, miles are melting away",dur:5,img:"scene3.webp",ph:"🚆",prompt:"Person looking out of moving train window at sunset fields",motion:"Pan Right"},
+ {text:"Sunrise over my town, I'm finally here to stay",dur:5,img:"scene4.webp",ph:"🌅",prompt:"Sunrise over small town rooftops, hopeful homecoming",motion:"Zoom In"},
+];
+function total(){return scenes.reduce((a,s)=>a+s.dur,0)}
+function renderScenes(){
+ const el=document.getElementById('scenes'); el.innerHTML='';
+ scenes.forEach((s,i)=>{
+  const d=document.createElement('div'); d.className='scene';
+  d.innerHTML=`<div class="thumb" onclick="document.getElementById('file${i}').click()">${s.img?`<img src="${s.img}" style="width:100%;height:100%;object-fit:cover;border-radius:10px" onerror="this.style.display='none'">`:''}<span>${s.ph}</span></div><div class="meta"><b>Scene ${i+1}</b> • <span>${s.dur}s • ${s.motion}</span><textarea oninput="scenes[${i}].text=this.value;renderPreview();renderTimeline()">${s.text}</textarea><label>Duration ${s.dur}s</label><input type="range" min="2" max="8" value="${s.dur}" oninput="scenes[${i}].dur=+this.value;renderScenes();renderPreview();renderTimeline()"><label>Image prompt</label><input value="${s.prompt}" oninput="scenes[${i}].prompt=this.value"><label>Motion</label><select onchange="scenes[${i}].motion=this.value;renderPreview()"><option ${s.motion=='Zoom In'?'selected':''}>Zoom In</option><option ${s.motion=='Zoom Out'?'selected':''}>Zoom Out</option><option ${s.motion=='Pan Right'?'selected':''}>Pan Right</option><option ${s.motion=='Pan Left'?'selected':''}>Pan Left</option><option>Still</option></select><div class="row" style="margin-top:8px"><button class="btn ghost small" onclick="document.getElementById('file${i}').click()">Replace Image</button><button class="btn ghost small" onclick="dupScene(${i})">Duplicate</button><button class="btn ghost small" onclick="delScene(${i})">Delete</button></div><input type="file" id="file${i}" accept="image/*" style="display:none" onchange="replaceImg(event,${i})"></div>`;
+  el.appendChild(d);
+ });
+ document.getElementById('previewMeta').textContent=`${aspect} • ${fps} FPS • ${scenes.length} scenes • ${total()}s`;
+}
+function replaceImg(e,i){const f=e.target.files[0]; if(!f) return; const url=URL.createObjectURL(f); scenes[i].img=url; renderScenes(); renderPreview();}
+function dupScene(i){scenes.splice(i+1,0,{...scenes[i]}); renderScenes(); renderTimeline();}
+function delScene(i){if(scenes.length<=1) return; scenes.splice(i,1); if(current>=scenes.length) current=0; renderScenes(); renderTimeline(); renderPreview();}
+function addScene(){scenes.push({text:"New line — write your lyric here",dur:4,img:"",ph:"✨",prompt:"New scene prompt",motion:"Zoom In"}); renderScenes(); renderTimeline();}
+function retime(){const per=Math.max(2,Math.round(total()/scenes.length)); scenes.forEach(s=>s.dur=per); renderScenes(); renderTimeline(); renderPreview();}
+function syncFromScript(){const lines=document.getElementById('script').value.split('\n').map(x=>x.trim()).filter(Boolean); if(!lines.length) return; scenes=lines.map((text,i)=> scenes[i]||{text,dur:4,img:`scene${i+1}.webp`,ph:"🎵",prompt:text,motion:"Zoom In"}); scenes.forEach((s,i)=>s.text=lines[i]); scenes=scenes.slice(0,lines.length); current=0; renderScenes(); renderTimeline(); renderPreview(); toast('Scenes synced from your script');}
+function nextHook(){hi=(hi+1)%hooks.length; document.getElementById('hookBox').textContent=hooks[hi]; document.getElementById('hookInput').textContent=hooks[hi]; document.getElementById('hookInput').value=hooks[hi]; renderPreview();}
+function useHookInTitle(){document.getElementById('title').value=document.getElementById('hookInput').value; toast('Hook used as title card');}
+function setAspect(btn){document.querySelectorAll('#aspectSeg button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); aspect=btn.dataset.v; const p=document.getElementById('preview'); p.className='preview '+(aspect=='16:9'?'wide':aspect=='1:1'?'square':''); renderScenes();}
+function setFps(btn){document.querySelectorAll('#fpsSeg button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); fps=btn.dataset.v; renderScenes();}
+function renderTimeline(){const el=document.getElementById('timeline'); el.innerHTML=''; scenes.forEach((s,i)=>{const b=document.createElement('div'); b.className='tl'+(i==current?' on':''); b.style.flex=s.dur; b.textContent=`${i+1} • ${s.dur}s`; b.onclick=()=>{current=i; t=scenes.slice(0,i).reduce((a,x)=>a+x.dur,0); renderPreview(); renderTimeline();}; el.appendChild(b);});}
+function words(){return scenes[current]?scenes[current].text.split(' '):[]}
+function renderPreview(){
+ const s=scenes[current]; if(!s) return;
+ const stage=document.getElementById('stage');
+ const bg=s.img?`<img src="${s.img}" onerror="this.remove()" style="animation:ken 6s ease-in-out infinite alternate">`:`<div class="ph" style="background:linear-gradient(135deg,#7c3aed,#ec4899)">${s.ph}<br><span style="font-size:16px">${s.prompt}</span></div>`;
+ stage.innerHTML=bg;
+ document.getElementById('scenePill').textContent=`Scene ${current+1} / ${scenes.length}`;
+ const tot=total(); document.getElementById('timePill').textContent=`${fmt(t)} / ${fmt(tot)}`;
+ document.getElementById('prog').style.width=(tot? t/tot*100:0)+'%';
+ const style=document.getElementById('subStyle').value;
+ const w=words(); const elapsed=t - scenes.slice(0,current).reduce((a,x)=>a+x.dur,0);
+ const idx=Math.min(w.length-1, Math.floor(elapsed / Math.max(0.4, s.dur / Math.max(1,w.length))));
+ let sub='';
+ if(document.getElementById('showTitle').checked && current==0 && elapsed<2.5){ sub=`<div style="font-size:26px">${document.getElementById('title').value}<br><span style="font-size:14px;opacity:.8">${document.getElementById('hookInput').value}</span></div>`; }
+ else if(document.getElementById('showEnd').checked && current==scenes.length-1 && elapsed>s.dur-2.5){ sub=`<div style="font-size:22px">${document.getElementById('endCredit').value}</div>`; }
+ else if(style=='karaoke'){ sub=w.map((word,i)=>`<span class="w ${i==idx?'on':''}">${word}</span>`).join(' '); }
+ else { sub=s.text; }
+ document.getElementById('subtitle').innerHTML=sub;
+ document.getElementById('subtitle').style.fontSize=document.getElementById('subSize').value+'px';
+}
+function fmt(sec){sec=Math.max(0,Math.floor(sec)); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function tick(){ if(!playing) return; t+=0.2; const tot=total(); if(t>=tot){t=0; current=0;} let acc=0, idx=0; for(let i=0;i<scenes.length;i++){ if(t<acc+scenes[i].dur){idx=i; break;} acc+=scenes[i].dur; idx=i;} if(idx!==current){current=idx; renderTimeline();} renderPreview(); }
+function togglePlay(){ playing=!playing; document.getElementById('playBtn').textContent= playing?'⏸ Pause':'▶ Play'; const a=document.getElementById('audio'); if(playing){ if(a.src) a.play(); timer=setInterval(tick,200);} else { if(a.src) a.pause(); clearInterval(timer);} }
+function restart(){t=0; current=0; renderPreview(); renderTimeline();}
+function prevScene(){current=Math.max(0,current-1); t=scenes.slice(0,current).reduce((a,x)=>a+x.dur,0); renderPreview(); renderTimeline();}
+function nextScene(){current=Math.min(scenes.length-1,current+1); t=scenes.slice(0,current).reduce((a,x)=>a+x.dur,0); renderPreview(); renderTimeline();}
+function toast(m){const el=document.getElementById('toast'); el.textContent=m; el.style.display='block'; setTimeout(()=>el.style.display='none',2200);}
+function loadDemo(){location.reload();}
+function downloadJSON(){const data={title:document.getElementById('title').value,artist:document.getElementById('artist').value,hook:document.getElementById('hookInput').value,aspect,fps,character:document.getElementById('character').value,scenes}; const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='songscreen-project.json'; a.click(); toast('Project JSON downloaded');}
+function downloadSRT(){let time=0, out=''; scenes.forEach((s,i)=>{const st=time, en=time+s.dur; const f=v=>{const h=Math.floor(v/3600),m=Math.floor(v%3600/60),sec=Math.floor(v%60),ms=Math.floor(v%1*1000); return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')},${String(ms).padStart(3,'0')}`}; out+=`${i+1}\n${f(st)} --> ${f(en)}\n${s.text}\n\n`; time=en;}); const b=new Blob([out],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='songscreen-subtitles.srt'; a.click(); toast('SRT downloaded');}
+function copyInstructions(){const txt=`GitHub upload:\n1. Go to github.com/rrbrick123/songscreen\n2. Add file > Upload files\n3. Drop SongScreen-Studio.html + scene1.webp scene2.webp scene3.webp scene4.webp\n4. Commit changes\nTo make it homepage, rename SongScreen-Studio.html to index.html before upload.`; navigator.clipboard.writeText(txt).then(()=>toast('GitHub steps copied'));}
+document.getElementById('audioFile').addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; const a=document.getElementById('audio'); a.src=URL.createObjectURL(f); document.getElementById('audioName').textContent=f.name;});
+document.getElementById('subSize').addEventListener('input',e=>{document.getElementById('subSizeVal').textContent=e.target.value; renderPreview();});
+document.getElementById('offset').addEventListener('input',e=>{document.getElementById('offsetVal').textContent=(+e.target.value/10).toFixed(1);});
+document.getElementById('hookInput').addEventListener('input',e=>{document.getElementById('hookBox').textContent=e.target.value;});
+document.getElementById('title').addEventListener('input',renderPreview); document.getElementById('endCredit').addEventListener('input',renderPreview);
+document.getElementById('subStyle').addEventListener('change',renderPreview); document.getElementById('showTitle').addEventListener('change',renderPreview); document.getElementById('showEnd').addEventListener('change',renderPreview);
+renderScenes(); renderTimeline(); renderPreview();
+</script><style>@keyframes ken{from{transform:scale(1)}to{transform:scale(1.12)}}</style></body></html>
